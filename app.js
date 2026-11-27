@@ -3,9 +3,9 @@ import {transition,settleGrid,openDialog,closeDialog,initMotion,revealMedia} fro
 import {categories,challenges} from './catalogue.js?v=20261110-care';
 import {media} from './media.js?v=20261110-care';
 import {renderScoreChart} from './score-chart.js?v=20261110-care';
-import {t,english,getLanguage,setLanguage} from './i18n.js?v=20261110-care';
+import {t,english,getLanguage,setLanguage,siteTitle,sourceText} from './i18n.js?v=20261110-care';
+import {ordered,categoryName,sensitiveMedia,renderMedia as renderMediaHTML,gridHTML,categoriesHTML} from './cards.js?v=20261110-care';
 const $=id=>document.getElementById(id);
-const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
 let category=categories.some(c=>c[0]===params.get('category'))?params.get('category'):'';
 let type=['precision','dynamic','combined'].includes(params.get('type'))?params.get('type'):'';
@@ -14,32 +14,21 @@ let visible=[];let timer,searchTimer,slowTimer;
 const pausedGifs=new Set(matchMedia('(prefers-reduced-motion: reduce)').matches?['house-gif']:[]);
 const allMedia=Object.values(media).flat();
 const mediaById=new Map(allMedia.map(m=>[m.id,m]));
-const sensitiveMedia=new Set(['whipple','microsurgery','catheter','dentistry','neurosurgery'].flatMap(id=>(media[id]||[]).map(m=>m.id)));
 const revealedMedia=new Set();
 const loadedImages=new Set();
-const featured=new Set(['construction','whipple','home','basketball','volleyball','football','driving']);
-const orderRank=c=>c.category==='medical'?2:c.id==='construction'?-3:['infant-care','animal-care','farriery'].includes(c.id)?-2:media[c.id]?-1:0;
-const ordered=[...challenges].sort((a,b)=>orderRank(a)-orderRank(b));
-const categoryName=id=>categories.find(g=>g[0]===id)[1];
 // Search covers both languages, so a query keeps matching after switching.
 const haystack=new Map(challenges.map(c=>[c.id,[c.title,english(c.title),c.goal,c.difficulty,...c.abilities,...(media[c.id]||[]).flatMap(m=>[m.title,english(m.title),m.publisher])].join(' ').toLowerCase()]));
 const matches=(c,cat,kind,needle)=>(!cat||c.category===cat)&&(!kind||c.type===kind)&&(!needle||haystack.get(c.id).includes(needle));
-const image=(src,alt,width,height)=>`<img src="${src}" alt="${alt}" loading="lazy" width="${width}" height="${height}"${loadedImages.has(src)?' class="is-loaded"':''}>`;
-function renderMedia(m){
- const title=escapeHTML(t(m.title)),publisher=escapeHTML(m.publisher);
- if(sensitiveMedia.has(m.id)&&!revealedMedia.has(m.id))return `<figure class="media-item"><div class="sensitive-preview"><span class="sensitive-label">${t('手术影像')}</span><p>${t('内容可能引起不适')}</p><button type="button" data-reveal="${m.id}">${t('我已了解，显示内容')} ↗</button></div><figcaption><span class="media-title">${title}</span></figcaption></figure>`;
- if(m.kind==='gif')return `<figure class="media-item"><button class="media-preview gif-preview" data-gif="${m.id}" aria-label="${pausedGifs.has(m.id)?'播放':'暂停'}${title}" aria-pressed="${!pausedGifs.has(m.id)}">${pausedGifs.has(m.id)?`<span class="gif-paused">▶ 播放动图</span>`:image(m.src,title,368,280)}<span class="media-badge">GIF · ${pausedGifs.has(m.id)?'播放':'暂停'}</span></button><figcaption><span class="media-title">${title}</span><span class="media-credit"><a href="${m.url}" target="_blank" rel="noopener noreferrer">${publisher} ↗</a> · <a href="${m.licenseUrl}" target="_blank" rel="noopener noreferrer">${m.license}</a></span></figcaption></figure>`;
- return `<figure class="media-item"><button class="media-preview" data-play="${m.id}" aria-label="${t('播放')}: ${title}">${image(m.thumbnail,title,480,360)}<span class="play-icon" aria-hidden="true">▶</span><span class="media-badge">${t('视频')}</span></button><figcaption><button class="media-title" data-play="${m.id}">${title}</button></figcaption></figure>`;
-}
-const cardHTML=c=>`<article class="challenge${featured.has(c.id)?' featured':''}${media[c.id]?' has-media':''}" id="${c.id}"><div class="card-meta"><span>${t(categoryName(c.category))}</span></div><h2>${escapeHTML(t(c.title))}</h2>${media[c.id]?`<div class="media-list">${media[c.id].map(renderMedia).join('')}</div>`:''}</article>`;
+const view={paused:pausedGifs,revealed:revealedMedia,loaded:loadedImages};
+const renderMedia=m=>renderMediaHTML(m,view);
 function markLoaded(img){img.classList.add('is-loaded');loadedImages.add(img.getAttribute('src'));}
 function buildCategories(){
- $('categories').innerHTML=[['','所有领域'],...categories].map(([id,name])=>`<button type="button" data-category="${id}" aria-pressed="false">${t(name)}</button>`).join('');
+ $('categories').innerHTML=categoriesHTML();
 }
 // Cards are built once per language; filtering only toggles them so focus, images and reveals persist.
 function buildGrid(){
  const grid=$('challenge-grid');
- grid.innerHTML=ordered.map(cardHTML).join('');
+ grid.innerHTML=gridHTML(view);
  for(const el of grid.children)el.style.viewTransitionName=`card-${el.id}`;
  grid.querySelectorAll('.media-preview img:not(.is-loaded)').forEach(img=>{if(img.complete&&img.naturalWidth)markLoaded(img);});
 }
@@ -116,15 +105,15 @@ const textNodes=[];
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 while(walker.nextNode()){
  const node=walker.currentNode;
- if(!node.parentElement.closest('script,style,[data-language],#score-chart'))textNodes.push([node,node.textContent]);
+ if(!node.parentElement.closest('script,style,[data-language],#score-chart'))textNodes.push([node,sourceText(node.textContent)]);
 }
 const attributes=[];
 document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{
- for(const name of ['placeholder','aria-label'])if(el.hasAttribute(name))attributes.push([el,name,el.getAttribute(name)]);
+ for(const name of ['placeholder','aria-label'])if(el.hasAttribute(name))attributes.push([el,name,sourceText(el.getAttribute(name))]);
 });
 function applyLanguage(){
  document.documentElement.lang=getLanguage()==='en'?'en':'zh-CN';
- document.title=t('HMF · 人类操作的终极挑战');
+ document.title=t(siteTitle);
  for(const [node,original] of textNodes)node.textContent=original.replace(original.trim(),t(original.trim()));
  for(const [el,name,original] of attributes)el.setAttribute(name,t(original));
  document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===getLanguage())));

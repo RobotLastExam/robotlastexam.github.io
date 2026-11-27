@@ -1,5 +1,9 @@
+// Browser tab / search result title; ASCII apostrophe so both "Robot" and "Robots" queries match.
+export const siteTitle="Robots' Last Exam (Robot Last Exam) · HMF 人类操作的终极挑战";
 const en={
+ [siteTitle]: "Robots' Last Exam (Robot Last Exam) · Human Manipulation Frontier",
  "人类操作能力图谱": "Human manipulation atlas",
+ "请启用 JavaScript 查看挑战清单。": "Enable JavaScript to browse the challenges.",
  "人类操作的": "The ultimate frontier of",
  "终极挑战": "human manipulation",
  "前沿模型与人类专家": "Frontier models and human experts",
@@ -143,6 +147,12 @@ const en={
 };
 let language='zh';
 try { language=localStorage.getItem('hmf-language')==='en'?'en':'zh'; } catch {}
+// A page that declares its language (the /en/ page) always opens in it, whatever was stored.
+const prerenderedEnglish=globalThis.document?.documentElement.dataset.pageLanguage==='en';
+if(prerenderedEnglish)language='en';
+const chineseOf=Object.fromEntries(Object.entries(en).map(([zh,text])=>[text,zh]));
+// Static text on a prerendered English page maps back to its Chinese key, so switching to 中文 works.
+export const sourceText=text=>{const key=text.trim();return prerenderedEnglish&&chineseOf[key]?text.replace(key,()=>chineseOf[key]):text;};
 export const getLanguage=()=>language;
 export const t=text=>language==='en'?(en[text]||text):text;
 export const english=text=>en[text]||text;
