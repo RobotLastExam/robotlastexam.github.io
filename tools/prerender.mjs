@@ -12,8 +12,8 @@ const root=new URL('../',import.meta.url);
 const file=name=>fileURLToPath(new URL(name,root));
 const pages={zh:{url:ORIGIN,locale:'zh_CN'},en:{url:`${ORIGIN}en/`,locale:'en_US'}};
 const description={
- zh:`Robots' Last Exam（Robot Last Exam）· Human Manipulation Frontier：${challenges.length} 项人类操作终极挑战——Whipple 手术、盖房子、全能家务、精密制造、职业竞技与复杂驾驶，每项附真实视频，对比前沿模型与人类专家。`,
- en:`Robots' Last Exam (Robot Last Exam), the Human Manipulation Frontier: ${challenges.length} open real-world manipulation challenges for robots, from the Whipple procedure and building a house to whole-home housekeeping, precision manufacturing, pro sports and complex driving, each with real video examples.`,
+ zh:`Human Manipulation Frontier（HMF）Benchmark · Robots' Last Exam（Robot Last Exam）：${challenges.length} 项人类操作终极挑战——Whipple 手术、盖房子、全能家务、精密制造、职业竞技与复杂驾驶，每项附真实视频，对比前沿模型与人类专家。`,
+ en:`Human Manipulation Frontier (HMF) Benchmark, also called Robots' Last Exam (Robot Last Exam): ${challenges.length} open real-world manipulation challenges for robots, from the Whipple procedure and building a house to whole-home housekeeping, precision manufacturing, pro sports and complex driving, each with real video examples.`,
 };
 const emptyView={paused:new Set(),revealed:new Set(),loaded:new Set()};
 
@@ -39,7 +39,7 @@ function seoHead(lang){
  // Site-name structured data belongs on the home page only.
  if(lang==='zh')tags.push(`<script type="application/ld+json">${JSON.stringify({
   '@context':'https://schema.org','@type':'WebSite',name:"Robots' Last Exam",
-  alternateName:['Robot Last Exam','Human Manipulation Frontier','HMF','人类操作的终极挑战'],
+  alternateName:['Human Manipulation Frontier Benchmark','Human Manipulation Frontier','HMF Benchmark','HMF','Robot Last Exam','人类操作的终极挑战'],
   url:ORIGIN,inLanguage:['zh-CN','en'],description:description.en,
  })}</script>`);
  return tags.join('');

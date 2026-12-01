@@ -1,7 +1,7 @@
 // Browser tab / search result title; ASCII apostrophe so both "Robot" and "Robots" queries match.
-export const siteTitle="Robots' Last Exam (Robot Last Exam) · HMF 人类操作的终极挑战";
+export const siteTitle="HMF 人类操作的终极挑战 · Human Manipulation Frontier Benchmark · Robots' Last Exam";
 const en={
- [siteTitle]: "Robots' Last Exam (Robot Last Exam) · Human Manipulation Frontier",
+ [siteTitle]: "Human Manipulation Frontier (HMF) Benchmark · Robots' Last Exam",
  "人类操作能力图谱": "Human manipulation atlas",
  "请启用 JavaScript 查看挑战清单。": "Enable JavaScript to browse the challenges.",
  "人类操作的": "The ultimate frontier of",
